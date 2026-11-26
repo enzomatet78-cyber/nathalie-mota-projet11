@@ -1,0 +1,1211 @@
+/*
+Theme Name: Nathalie Mota
+Author: Enzo Matet
+Description: Theme sur mesure pour le site de Nathalie Mota, photographe evenementiel.
+Version: 1.1
+Text Domain: motaphoto
+*/
+
+:root {
+    --rouge: #E00000;
+    --rouge-secondaire: #FE5858;
+    --rouge-tertiaire: #FFD6D6;
+    --noir: #000000;
+    --blanc: #FFFFFF;
+    --gris-fonce: #C4C4C4;
+    --gris-medium: #D8D8D8;
+    --bleu-fonce: #313144;
+    --hauteur-header: 80px;
+    /* 145 px sur la maquette de 1440 px. Sur un ecran plus large,
+       le contenu garde sa largeur de 1150 px et reste centre */
+    --marge-laterale: max(145px, calc((100% - 1150px) / 2));
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* colonne : le footer reste en bas meme si la page est vide */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: "Poppins", sans-serif;
+    font-weight: 300;
+    font-size: 14px;
+    color: var(--noir);
+}
+
+main {
+    flex: 1;
+}
+
+/* pose par le JS quand la modale ou la lightbox est ouverte */
+body.sans-defilement {
+    overflow: hidden;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1, h2 {
+    font-family: "Space Mono", monospace;
+    font-style: italic;
+    text-transform: uppercase;
+}
+
+/* H1 de la charte : 96 px, gras. Il diminue si l'ecran est etroit */
+h1 {
+    font-size: min(96px, 7.357vw);
+    font-weight: 700;
+    line-height: 1;
+}
+
+h2 {
+    font-size: 66px;
+    font-weight: 400;
+    line-height: 58px;
+}
+
+h3 {
+    font-family: "Space Mono", monospace;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+/* Le bouton est le meme partout : Charger plus, Contact, Envoyer */
+.bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 272px;
+    max-width: 100%;
+    height: 50px;
+    background-color: var(--gris-medium);
+    color: var(--noir);
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+    font-weight: 400;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+}
+
+.bouton:hover {
+    background-color: var(--noir);
+    color: var(--blanc);
+}
+
+/* les fleches de la page photo et de la lightbox */
+.fleche {
+    width: 26px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+}
+
+
+/* ---------- Header ---------- */
+
+.header {
+    position: sticky;
+    top: 0;
+    /* au-dessus du hero, qui est positionne et place plus loin dans le HTML */
+    z-index: 50;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--hauteur-header);
+    padding: 0 var(--marge-laterale);
+    background-color: var(--blanc);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* quand la cliente est connectee, la barre noire de WordPress est au-dessus */
+.admin-bar .header {
+    top: 32px;
+}
+
+.header__logo {
+    font-family: "Space Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.23em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    color: var(--rouge);
+}
+
+.header__menu ul {
+    display: flex;
+    gap: 45px;
+    list-style: none;
+}
+
+.header__menu a {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    text-transform: uppercase;
+}
+
+.header__menu a:hover {
+    font-weight: 700;
+}
+
+/* Le bouton burger ne sert qu'en mobile */
+.header__burger {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+
+/* ---------- Footer ---------- */
+
+.footer {
+    border-top: 1px solid var(--noir);
+    padding: 14px var(--marge-laterale);
+}
+
+.footer ul {
+    display: flex;
+    justify-content: center;
+    gap: 86px;
+    list-style: none;
+}
+
+.footer li,
+.footer a {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    line-height: 22px;
+    text-transform: uppercase;
+}
+
+.footer a[href]:hover {
+    font-weight: 700;
+}
+
+
+/* ---------- Modale de contact ---------- */
+
+.modale {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 100;
+    overflow-y: auto;
+    padding: 50px 0 20px;
+}
+
+.modale.ouverte {
+    display: flex;
+}
+
+.modale__boite {
+    /* margin auto centre la boite sans couper le haut quand elle
+       est plus haute que l'ecran (align-items: center ferait ca) */
+    margin: auto;
+    flex-shrink: 0;
+    width: 597px;
+    max-width: 90%;
+    background-color: var(--blanc);
+    border: 5px solid var(--noir);
+    padding: 5px 0 20px;
+    /* coupe le bandeau a gauche et a droite */
+    overflow: hidden;
+}
+
+.modale__bandeau {
+    margin-bottom: 50px;
+    font-family: "Space Mono", monospace;
+    font-size: 66px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 58px;
+    white-space: nowrap;
+}
+
+/* text-align: center ne centre pas un texte plus large que sa boite :
+   on decale donc chaque ligne vers la gauche. 1ch = la largeur d'une lettre */
+.modale__bandeau span {
+    display: block;
+    width: max-content;
+    margin-left: -3.6ch;
+}
+
+.modale__bandeau span + span {
+    margin-left: -2.6ch;
+}
+
+.modale__fermer {
+    position: fixed;
+    top: 8px;
+    right: 24px;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    color: var(--blanc);
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modale .wpcf7 {
+    width: 271px;
+    margin: 0 auto;
+}
+
+.modale__champ {
+    margin-bottom: 20px;
+}
+
+.modale__champ label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--bleu-fonce);
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    text-transform: uppercase;
+}
+
+/* Contact Form 7 enrobe chaque champ dans un <p> et un <span> :
+   on annule leurs marges pour garder l'espacement de la maquette */
+.modale__champ p,
+.modale .wpcf7 form > p {
+    margin: 0;
+}
+
+.modale__champ .wpcf7-form-control-wrap {
+    display: block;
+}
+
+.modale__champ input,
+.modale__champ textarea {
+    display: block;
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--gris-fonce);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+}
+
+.modale__champ textarea {
+    height: 210px;
+    resize: vertical;
+}
+
+.modale .wpcf7-submit {
+    width: 100%;
+}
+
+/* sinon la roue d'attente de CF7 prend une ligne sous le bouton */
+.modale .wpcf7-spinner {
+    position: absolute;
+}
+
+/* messages d'erreur et de confirmation de CF7 */
+.wpcf7-not-valid-tip,
+.wpcf7-response-output {
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+}
+
+.wpcf7-not-valid-tip {
+    color: var(--rouge);
+    margin-top: 5px;
+}
+
+.wpcf7-response-output {
+    text-align: center;
+    border: 1px solid var(--gris-fonce) !important;
+    padding: 10px !important;
+    margin: 20px 0 0 !important;
+}
+
+
+/* ---------- Hero de l'accueil ---------- */
+
+/* 1440 x 962 sur la maquette, 375 x 250 en mobile : le meme rapport */
+.hero {
+    position: relative;
+    width: 100%;
+    height: min(962px, 66.8vw);
+}
+
+.hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* titre en contour blanc, sans remplissage, au centre de la photo */
+.hero__titre {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--blanc);
+}
+
+
+/* ---------- Filtres du catalogue ---------- */
+
+.filtres {
+    display: flex;
+    justify-content: space-between;
+    gap: 34px;
+    padding: 80px var(--marge-laterale) 40px;
+}
+
+.filtres__taxonomies {
+    display: flex;
+    gap: 34px;
+}
+
+.filtres select {
+    /* on repart de zero : les selects ont un rendu different par navigateur */
+    appearance: none;
+    width: 261px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 45px 0 18px;
+    background-color: var(--blanc);
+    border: 1px solid var(--gris-fonce);
+    border-radius: 8px;
+    color: var(--bleu-fonce);
+    font-family: "Poppins", sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    cursor: pointer;
+    /* le chevron est ecrit dans le CSS pour eviter une image a telecharger */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23313144' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-position: right 18px center;
+    background-repeat: no-repeat;
+}
+
+/* La liste ouverte de la maquette (survol rose, choix rouge).
+   Les navigateurs qui ne connaissent pas base-select gardent leur liste native. */
+@supports (appearance: base-select) {
+
+    .filtres select,
+    .filtres select::picker(select) {
+        appearance: base-select;
+    }
+
+    .filtres select {
+        align-items: center;
+    }
+
+    .filtres select:open {
+        border-color: var(--bleu-fonce);
+    }
+
+    .filtres select::picker-icon,
+    .filtres option::checkmark,
+    .filtres option:disabled {
+        display: none;
+    }
+
+    .filtres select::picker(select) {
+        border: none;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+        text-transform: none;
+    }
+
+    .filtres option {
+        min-height: 44px;
+        padding: 0 18px;
+        align-items: center;
+        background-color: var(--blanc);
+    }
+
+    .filtres option:hover,
+    .filtres option:focus {
+        background-color: var(--rouge-tertiaire);
+    }
+
+    .filtres option:active {
+        background-color: var(--rouge-secondaire);
+    }
+
+    .filtres option:checked {
+        background-color: var(--rouge);
+        color: var(--blanc);
+    }
+}
+
+/* seulement la grille de l'accueil : celle des photos apparentees
+   est deja dans une section qui a ses propres marges */
+#grille-photos {
+    padding: 0 var(--marge-laterale);
+}
+
+.catalogue-message {
+    padding: 40px var(--marge-laterale);
+    text-align: center;
+}
+
+.catalogue-message:empty {
+    display: none;
+}
+
+.charger-plus {
+    text-align: center;
+    padding: 40px 0;
+}
+
+
+/* ---------- Vignette de photo ---------- */
+
+.grille-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.carte-photo {
+    position: relative;
+    overflow: hidden;
+}
+
+/* les photos sont affichees en carre : object-fit recadre sans deformer.
+   height: auto est indispensable, sinon l'attribut height du <img> genere
+   par WordPress empeche aspect-ratio de s'appliquer. */
+.carte-photo img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.carte-photo__survol {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* focus-within : la meme chose quand on arrive au clavier */
+.carte-photo:hover .carte-photo__survol,
+.carte-photo:focus-within .carte-photo__survol {
+    opacity: 1;
+}
+
+/* le lien couvre toute la vignette et centre l'icone oeil */
+.carte-photo__lien {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline-offset: -4px;
+}
+
+.carte-photo__plein-ecran {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    background-color: var(--noir);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    /* au-dessus du lien, sinon le clic ouvrirait la page photo */
+    z-index: 2;
+}
+
+.carte-photo__reference,
+.carte-photo__categorie {
+    position: absolute;
+    bottom: 20px;
+    color: var(--blanc);
+    font-size: 14px;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+.carte-photo__reference {
+    left: 20px;
+    font-weight: 500;
+}
+
+.carte-photo__categorie {
+    right: 20px;
+    font-family: "Space Mono", monospace;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+}
+
+/* Au doigt il n'y a pas de survol : on garde le bouton plein ecran visible,
+   et toucher la photo ouvre sa page. */
+@media (hover: none) {
+
+    .carte-photo__survol {
+        opacity: 1;
+        background-color: transparent;
+    }
+
+    .carte-photo__oeil,
+    .carte-photo__reference,
+    .carte-photo__categorie {
+        display: none;
+    }
+}
+
+
+/* ---------- Page d'une photo ---------- */
+
+/* header + photo + bloc de 118 px = la hauteur de l'ecran */
+.photo-detail {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 20px;
+    height: max(460px, calc(100vh - var(--hauteur-header) - 118px));
+    padding: 38px var(--marge-laterale) 0;
+}
+
+.photo-detail__infos {
+    /* permet au titre de se mesurer par rapport a cette colonne (unite cqw) */
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--noir);
+}
+
+/* Le titre d'une photo suit le style H2 de la charte.
+   Une lettre de Space Mono fait 0.612em : si le mot le plus long ne tient pas
+   dans la colonne (100cqw), on reduit la taille au lieu de couper le mot. */
+.photo-detail__titre {
+    --taille: 66px;
+    max-width: 10ch;
+    min-width: min-content;
+    font-size: min(var(--taille), calc(100cqw / (var(--lettres) * 0.64)));
+    font-weight: 400;
+    line-height: 0.88;
+}
+
+.photo-detail__liste {
+    list-style: none;
+    margin-top: 12px;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 40px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.photo-detail__image {
+    min-height: 0;
+}
+
+/* contain, pas cover : la cliente veut sa photo en format natif, non recadree.
+   right bottom : elle se cale sur la marge et sur le trait du bloc */
+.photo-detail__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+}
+
+.photo-interactions {
+    height: 118px;
+    display: flex;
+    justify-content: space-between;
+    margin: 0 var(--marge-laterale);
+    border-bottom: 1px solid var(--noir);
+}
+
+/* la moitie gauche, sous les informations */
+.photo-interactions__contact {
+    width: calc(50% - 10px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+/* position relative ici : les deux miniatures s'affichent au meme endroit,
+   au-dessus des fleches, sans en couvrir une */
+.photo-interactions__nav {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: 81px;
+    padding-bottom: 8px;
+}
+
+.photo-nav {
+    display: flex;
+    align-items: center;
+    height: 24px;
+}
+
+.photo-nav:hover .fleche {
+    stroke-width: 2.2;
+}
+
+/* la miniature n'apparait qu'au survol du lien */
+.photo-nav__miniature {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    width: 81px;
+    height: 71px;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.photo-nav:hover .photo-nav__miniature,
+.photo-nav:focus-visible .photo-nav__miniature {
+    opacity: 1;
+}
+
+.apparentees {
+    padding: 80px var(--marge-laterale) 108px;
+}
+
+/* style H3 de la charte */
+.apparentees__titre {
+    margin-bottom: 55px;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.1em;
+}
+
+/* masque un texte a l'ecran mais le laisse aux lecteurs d'ecran */
+.screen-reader-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+
+/* ---------- Pages simples, archives et 404 ---------- */
+
+.page__contenu,
+.page__titre {
+    max-width: 800px;
+}
+
+main.page {
+    padding: 90px var(--marge-laterale) 120px;
+}
+
+/* le titre d'une page reprend le style H2 : le H1 de 96 px est reserve au hero */
+.page__titre {
+    font-size: 66px;
+    font-weight: 400;
+    line-height: 58px;
+    margin-bottom: 50px;
+}
+
+.page__contenu {
+    line-height: 1.8;
+}
+
+.page__contenu p {
+    margin-bottom: 20px;
+}
+
+.page__contenu h2,
+.page__contenu h3 {
+    margin: 40px 0 20px;
+}
+
+.page__contenu h2 {
+    font-size: 18px;
+    font-style: normal;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+}
+
+.page__contenu ul,
+.page__contenu ol {
+    margin: 0 0 20px 20px;
+}
+
+.page__contenu a:not(.bouton) {
+    text-decoration: underline;
+}
+
+
+/* ---------- Lightbox ---------- */
+
+.lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    /* fond noir transparent a 80 %, comme demande dans les specs */
+    background-color: rgba(0, 0, 0, 0.8);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox.ouverte {
+    display: flex;
+}
+
+/* fit-content : la figure se cale sur la largeur reelle de la photo,
+   sinon la legende serait plus large que l'image en format portrait */
+.lightbox__contenu {
+    width: fit-content;
+    max-width: 60vw;
+}
+
+.lightbox__contenu img {
+    max-width: 100%;
+    max-height: 80vh;
+    /* contain : on montre la photo entiere, sans la recadrer */
+    object-fit: contain;
+    margin: 0 auto;
+}
+
+.lightbox__legende {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 20px;
+    color: var(--blanc);
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+}
+
+#lightbox-categorie {
+    font-family: "Space Mono", monospace;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+}
+
+.lightbox__fermer,
+.lightbox__nav {
+    position: absolute;
+    background: none;
+    border: none;
+    color: var(--blanc);
+    cursor: pointer;
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+}
+
+.lightbox__fermer {
+    top: 40px;
+    right: 60px;
+    font-size: 34px;
+}
+
+.lightbox__nav {
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.lightbox__nav:hover {
+    font-weight: 700;
+}
+
+.lightbox__nav--precedente {
+    left: 60px;
+}
+
+.lightbox__nav--suivante {
+    right: 60px;
+}
+
+
+/* ---------- Ecrans moyens ---------- */
+
+@media screen and (max-width: 1100px) {
+
+    :root {
+        --marge-laterale: 40px;
+    }
+
+    .header__menu ul,
+    .footer ul {
+        gap: 28px;
+    }
+
+    .filtres,
+    .filtres__taxonomies {
+        gap: 16px;
+    }
+
+    .filtres select {
+        width: 220px;
+    }
+
+    .photo-detail__titre {
+        --taille: 46px;
+        line-height: 1.04;
+    }
+
+    .photo-interactions__contact .bouton {
+        width: 180px;
+    }
+
+    .lightbox__nav--precedente {
+        left: 16px;
+    }
+
+    .lightbox__nav--suivante {
+        right: 16px;
+    }
+
+    .lightbox__contenu {
+        max-width: 56vw;
+    }
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media screen and (max-width: 768px) {
+
+    :root {
+        --hauteur-header: 71px;
+        --marge-laterale: 28px;
+    }
+
+    h2 {
+        font-size: 46px;
+        line-height: 48px;
+    }
+
+    .header {
+        padding: 0 39px;
+    }
+
+    .header__logo {
+        font-size: 13px;
+    }
+
+    .header__burger {
+        position: relative;
+        display: block;
+        width: 28px;
+        height: 28px;
+    }
+
+    /* les trois traits du burger */
+    .header__burger span {
+        position: absolute;
+        top: 13px;
+        left: 0;
+        width: 27px;
+        height: 2px;
+        background-color: var(--noir);
+    }
+
+    .header__burger span:first-child {
+        top: 4px;
+    }
+
+    .header__burger span:last-child {
+        top: 22px;
+    }
+
+    /* menu ouvert : les traits deviennent une croix */
+    .header__burger[aria-expanded="true"] span {
+        top: 13px;
+        transform: rotate(45deg);
+    }
+
+    .header__burger[aria-expanded="true"] span:nth-child(2) {
+        display: none;
+    }
+
+    .header__burger[aria-expanded="true"] span:last-child {
+        transform: rotate(-45deg);
+    }
+
+    /* en mobile le menu devient un aplat rouge plein ecran */
+    .header__menu {
+        display: none;
+        position: fixed;
+        top: var(--hauteur-header);
+        left: 0;
+        right: 0;
+        bottom: 0;
+        overflow-y: auto;
+        background-color: var(--rouge);
+    }
+
+    .header__menu.ouvert {
+        display: flex;
+    }
+
+    .header__menu ul {
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        margin: auto;
+        padding: 24px 0;
+    }
+
+    .header__menu a {
+        color: var(--blanc);
+        font-size: 44px;
+        line-height: 60px;
+        white-space: nowrap;
+    }
+
+    .header__menu a:hover {
+        font-weight: 400;
+    }
+
+    .footer {
+        padding: 42px var(--marge-laterale);
+    }
+
+    .footer ul {
+        flex-direction: column;
+        align-items: center;
+        gap: 26px;
+    }
+
+    .hero__titre {
+        -webkit-text-stroke-width: 1px;
+    }
+
+    .filtres {
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 27px var(--marge-laterale) 24px;
+    }
+
+    .filtres__taxonomies {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filtres select {
+        width: 271px;
+        max-width: 100%;
+    }
+
+    /* la maquette mobile met Formats en premier */
+    #filtre-format {
+        order: -1;
+    }
+
+    .grille-photos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 22px;
+    }
+
+    .charger-plus {
+        padding: 70px var(--marge-laterale);
+    }
+
+    /* la page photo passe en une colonne : photo, infos, contact */
+    .photo-detail {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        gap: 24px;
+        padding: 20px 0 0;
+    }
+
+    .photo-detail__image {
+        order: -1;
+        padding: 0 55px;
+    }
+
+    .photo-detail__image img {
+        height: auto;
+    }
+
+    .photo-detail__infos {
+        padding: 0 55px 30px;
+    }
+
+    .photo-detail__liste {
+        line-height: 36px;
+    }
+
+    .photo-interactions {
+        position: relative;
+        height: auto;
+        margin: 0;
+        padding: 24px 55px 22px;
+    }
+
+    .photo-interactions__contact {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .photo-interactions__contact .bouton {
+        width: 100%;
+    }
+
+    /* la maquette mobile n'a pas de fleches : on les garde, en petit, a droite de la question */
+    .photo-interactions__nav {
+        position: absolute;
+        top: 22px;
+        right: 8px;
+        width: 46px;
+        padding: 0;
+    }
+
+    .photo-nav .fleche {
+        width: 20px;
+    }
+
+    /* pas de survol au doigt : la miniature de navigation n'a pas de sens */
+    .photo-nav__miniature {
+        display: none;
+    }
+
+    .apparentees {
+        padding: 30px var(--marge-laterale) 26px;
+    }
+
+    .apparentees__titre {
+        margin-bottom: 26px;
+        text-align: center;
+    }
+
+    main.page {
+        padding: 50px var(--marge-laterale) 70px;
+    }
+
+    .page__titre {
+        font-size: 46px;
+        line-height: 48px;
+        margin-bottom: 30px;
+        overflow-wrap: break-word;
+    }
+
+    /* la photo en haut, les deux fleches cote a cote sous la legende */
+    .lightbox {
+        flex-wrap: wrap;
+        align-content: center;
+        justify-content: space-between;
+        padding: 60px 20px 20px;
+    }
+
+    .lightbox__contenu {
+        order: -1;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .lightbox__contenu img {
+        max-height: 68vh;
+    }
+
+    .lightbox__nav {
+        position: static;
+        transform: none;
+        margin-top: 26px;
+    }
+
+    .lightbox__fermer {
+        top: 14px;
+        right: 20px;
+    }
+
+    .modale__boite {
+        width: 286px;
+        padding-top: 14px;
+    }
+
+    .modale__bandeau {
+        margin-bottom: 22px;
+        font-size: 33px;
+        line-height: 30px;
+    }
+
+    .modale__bandeau span {
+        margin-left: -4.3ch;
+    }
+
+    .modale__bandeau span + span {
+        margin-left: -3.3ch;
+    }
+
+    .modale .wpcf7 {
+        width: 190px;
+    }
+
+    .modale__champ {
+        margin-bottom: 12px;
+    }
+
+    .modale__champ textarea {
+        height: 148px;
+    }
+}
+
+/* barre de WordPress plus haute sur petit ecran */
+@media screen and (max-width: 782px) {
+
+    .admin-bar .header {
+        top: 46px;
+    }
+}
+
+/* au doigt, 16 px minimum dans les champs, sinon l'iPhone zoome sur la page */
+@media (pointer: coarse) {
+
+    .filtres select,
+    .modale__champ input,
+    .modale__champ textarea {
+        font-size: 16px;
+    }
+}
